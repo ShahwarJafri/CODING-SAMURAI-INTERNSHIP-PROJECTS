@@ -34,5 +34,17 @@ public class Calculator {
         }
 
         System.out.println("The result is: " + result);
+        
+        SwingUtilities.invokeLater(() -> 
+         {
+          JFrame f = new JFrame("Calculator");
+          JButton b = new JButton("Result: " + result);
+          b.setBounds(120, 300, 150, 30);
+          f.add(b);
+          f.setSize(400, 400);
+          f.setLayout(null);
+          f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+          f.setVisible(true);
+         });  
     }
 }
