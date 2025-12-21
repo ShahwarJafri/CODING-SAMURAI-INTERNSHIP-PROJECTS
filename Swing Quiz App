@@ -24,7 +24,7 @@ public class SwingQuizApp extends JFrame implements ActionListener {
     char[] userSelections = new char[5];
     
     int index = 0;
-    int timeLeft = 30; 
+    int totalTimeLeft = 180; 
     Timer timer;
 
     Color bgColor = new Color(44, 62, 80); 
@@ -49,7 +49,6 @@ public class SwingQuizApp extends JFrame implements ActionListener {
         cardLayout = new CardLayout();
         mainPanel = new JPanel(cardLayout);
 
-        //START PANEL
         startPanel = new JPanel(new GridBagLayout());
         startPanel.setBackground(bgColor);
         
@@ -62,6 +61,7 @@ public class SwingQuizApp extends JFrame implements ActionListener {
         startButton.addActionListener(e -> 
         {
             cardLayout.show(mainPanel, "Quiz");
+            startGlobalTimer();
             loadQuestion();
         });
         
@@ -75,14 +75,13 @@ public class SwingQuizApp extends JFrame implements ActionListener {
         gbc.gridy = 1;
         startPanel.add(startButton, gbc);
 
-        //QUIZ PANEL
         quizPanel = new JPanel(new BorderLayout());
         quizPanel.setBackground(bgColor);
 
         JPanel headerPanel = new JPanel(new BorderLayout());
         headerPanel.setOpaque(false);
         
-        timerLabel = new JLabel("Time: 30s", SwingConstants.RIGHT);
+        timerLabel = new JLabel("Time: 03:00", SwingConstants.RIGHT);
         timerLabel.setForeground(new Color(231, 76, 60));
         timerLabel.setFont(new Font("Segoe UI", Font.BOLD, 18));
         timerLabel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 20));
@@ -95,7 +94,6 @@ public class SwingQuizApp extends JFrame implements ActionListener {
         headerPanel.add(timerLabel, BorderLayout.NORTH);
         headerPanel.add(questionLabel, BorderLayout.CENTER);
 
-        //Buttons
         optA = createStyledRadio(); optB = createStyledRadio();
         optC = createStyledRadio(); optD = createStyledRadio();
         optionsGroup = new ButtonGroup();
@@ -108,7 +106,6 @@ public class SwingQuizApp extends JFrame implements ActionListener {
         optionsPanel.add(optA); optionsPanel.add(optB);
         optionsPanel.add(optC); optionsPanel.add(optD);
 
-        //Navigation Bar
         JPanel navPanel = new JPanel();
         navPanel.setBackground(new Color(52, 73, 94));
         backButton = createStyledButton("BACK");
@@ -126,16 +123,23 @@ public class SwingQuizApp extends JFrame implements ActionListener {
         mainPanel.add(quizPanel, "Quiz");
         add(mainPanel);
 
+        setVisible(true);
+    }
+
+    private void startGlobalTimer() {
         timer = new Timer(1000, e -> {
-            timeLeft--;
-            timerLabel.setText("Time: " + timeLeft + "s");
-            if (timeLeft <= 0) {
+            totalTimeLeft--;
+            int mins = totalTimeLeft / 60;
+            int secs = totalTimeLeft % 60;
+            timerLabel.setText(String.format("Time: %02d:%02d", mins, secs));
+
+            if (totalTimeLeft <= 0) {
                 timer.stop();
-                nextButton.doClick();
+                JOptionPane.showMessageDialog(this, "Time's up! Submitting automatically.");
+                showResult();
             }
         });
-
-        setVisible(true);
+        timer.start();
     }
 
     private JRadioButton createStyledRadio() {
@@ -158,9 +162,6 @@ public class SwingQuizApp extends JFrame implements ActionListener {
     }
 
     void loadQuestion() {
-        timer.stop();
-        timeLeft = 30; 
-        timerLabel.setText("Time: 30s");
         optionsGroup.clearSelection();
         
         questionLabel.setText("<html><body style='width: 400px;'>Q" + (index + 1) + ": " + questions[index] + "</body></html>");
@@ -176,7 +177,6 @@ public class SwingQuizApp extends JFrame implements ActionListener {
 
         backButton.setEnabled(index > 0);
         nextButton.setText(index == questions.length - 1 ? "FINISH" : "NEXT");
-        timer.start();
     }
 
     public void actionPerformed(ActionEvent e) {
@@ -202,19 +202,28 @@ public class SwingQuizApp extends JFrame implements ActionListener {
     }
 
     void showResult() {
-        timer.stop();
+        if (timer != null) timer.stop();
         int score = 0;
         for (int i = 0; i < questions.length; i++) {
             if (userSelections[i] == answers[i]) score++;
         }
 
-        String msg = (score == 5) ? "Perfect! Java Master!" : (score >= 3) ? "Well Done!" : "Keep Learning!";
+        String msg;
+        if (score == 5) {
+            msg = "Perfect! Java Master!";
+        } else if (score >= 3) {
+            msg = "Well Done!";
+        } else if (score >= 1) {
+            msg = "Good attempt! Keep Learning.";
+        } else {
+            msg = "Keep practicing! Don't give up.";
+        }
+
         JOptionPane.showMessageDialog(this, "Quiz Finished!\nScore: " + score + "/5\n" + msg);
         System.exit(0);
     }
 
-    public static void main(String[] args) 
-    {
+    public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> new SwingQuizApp());
     }
 }
